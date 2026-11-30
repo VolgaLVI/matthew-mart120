@@ -24,6 +24,9 @@ class Obstacle {
 		this.ySize = ySize;
 		this.xSpeed = xSpeed;
 		this.ySpeed = ySpeed;
+		
+		this.xOrigin = x;
+		this.yOrigin = y;
 	}
 	
 	move() {
@@ -56,6 +59,16 @@ class Obstacle {
 		// else if (this.y > canvasSize) {
 		// 	this.y -= canvasSize;
 		// }
+	}
+	
+	resetPosition() {
+		this.x = this.xOrigin;
+		this.y = this.yOrigin;
+	}
+	
+	grow() {
+		this.width *= 1.1;
+		this.height *= 1.1;
 	}
 	
 }
@@ -110,18 +123,19 @@ function addRandomizedMovingObstacles(amount) {
 		var red = 0;
 		var green = 0;
 		var blue = 0;
+		var width = 30 + (Math.random() * 60);
+		var height = width;
 		
 		if (Math.random() > 0.5) {
 			xSpeed = (speedFactor + ((Math.random() * speedFactor)) * (Math.random() - 0.5));
 			green = (Math.random() * 125) + 120;
+			height *= 0.5;
 		}
 		else {
 			ySpeed = (speedFactor + ((Math.random() * speedFactor)) * (Math.random() - 0.5));
 			blue = (Math.random() * 125) + 120;
+			width *= 0.5;
 		} 
-		
-		var width = 30 + (Math.random() * 60);
-		var height = 30 + (Math.random() * 60);
 		
 		var objectToAdd = new Obstacle(
 								red,
@@ -152,8 +166,8 @@ function addRandomizedMovingDiagonalObstacles(amount) {
 		var green = 0;
 		var blue = 0;
 		
-		var width = 30 + (Math.random() * 60);
-		var height = 30 + (Math.random() * 60);
+		var width = 20 + (Math.random() * 20);
+		var height = 20 + (Math.random() * 20);
 		
 		var objectToAdd = new Obstacle(
 								red,
@@ -180,8 +194,8 @@ function addRandomizedStationaryObstacles(amount) {
 		var green = (Math.random() * 125) + 120;
 		var blue = (Math.random() * 125) + 120;
 		
-		var width = 50 + (Math.random() * 100);
-		var height = 50 + (Math.random() * 100);
+		var width = 80 + (Math.random() * 25);
+		var height = 80 + (Math.random() * 25);
 		
 		var objectToAdd = new Obstacle(
 								red,
@@ -224,20 +238,30 @@ function progressLevel() {
 	
 	level += 1;
 	
-	addRandomizedMovingObstacles(obstaclesPerLevel);
-	
-	if (level % 2 = 0) {
+	if (level % 2 == 0) {
 		addRandomizedMovingDiagonalObstacles(diagonalObstaclesPerLevel);
 	}
 	
-	if (level % 3 = 0) {
+	else if (level % 3 == 0) {
 		addRandomizedStationaryObstacles(stationaryObstaclesPerLevel);
 	}
 	
+	else {
+		addRandomizedMovingObstacles(obstaclesPerLevel);
+	}
+		
+	
 	placeExit();
 	
+	// Resets player position
 	playerX = 45;
 	playerY = 65;
+	
+	// Resets obstacle position and grows all obstacles
+	for (let i = 0; i < obstacles.length; i++) {
+		obstacles[i].resetPosition();
+		obstacles[i].grow();
+	}
 	
 	invincibility = 60;
 	
